@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>6-Month Mood + Life Map</title>
+  <style>
+    :root{
+      --bg:#0b0f16;
+      --card:#111827;
+      --card2:#0f172a;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --line:#233047;
+      --accent:#7c3aed;
+      --good:#22c55e;
+      --mixed:#eab308;
+      --drain:#ef4444;
+      --neutral:#38bdf8;
+      --shadow: 0 12px 35px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 15% 10%, rgba(124,58,237,.25), transparent 55%),
+                  radial-gradient(900px 600px at 85% 25%, rgba(56,189,248,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.45;
+    }
+    header{
+      padding: 32px 18px 10px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .title{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:flex-end;
+      gap:12px;
+    }
+    h1{
+      margin:0;
+      font-size: clamp(26px, 3.2vw, 40px);
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      margin: 10px 0 0;
+      color:var(--muted);
+      max-width: 80ch;
+      font-size: 14.5px;
+    }
+    .wrap{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 18px 44px;
+      display:grid;
+      gap:16px;
+    }
+    .grid{
+      display:grid;
+      gap:16px;
+      grid-template-columns: 1.35fr .65fr;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns: 1fr;}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015));
+      border: 1px solid rgba(148,163,184,.16);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+    .card h2{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+    .cardHeader{
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid rgba(148,163,184,.14);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .cardBody{ padding: 14px 16px 16px; }
+    .pill{
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(15, 23, 42,.6);
+      color: var(--muted);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .small{
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Legend + tags */
+    .legend{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      padding: 8px 0 0;
+    }
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size: 12.5px;
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(15,23,42,.55);
+    }
+    .dot{
+      width:9px;height:9px;border-radius:50%;
+      background: var(--muted);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.02);
+    }
+    .dot.good{ background: var(--good); }
+    .dot.mixed{ background: var(--mixed); }
+    .dot.drain{ background: var(--drain); }
+    .dot.neutral{ background: var(--neutral); }
+
+    /* Details dropdown */
+    details{
+      border:1px solid rgba(148,163,184,.14);
+      background: rgba(17,24,39,.6);
+      border-radius: 14px;
+      overflow:hidden;
+    }
+    details + details{ margin-top: 10px; }
+    summary{
+      list-style:none;
+      cursor:pointer;
+      padding: 12px 12px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      user-select:none;
+    }
+    summary::-webkit-details-marker{ display:none; }
+    .sumLeft{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .sumTop{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      font-weight: 700;
+      letter-spacing:.2px;
+    }
+    .chev{
+      transition: transform .18s ease;
+      color: var(--muted);
+      margin-top: 2px;
+      flex: 0 0 auto;
+    }
+    details[open] .chev{ transform: rotate(90deg); }
+    .content{
+      padding: 0 12px 12px;
+      color: var(--text);
+    }
+    .content p{ margin: 10px 0 0; color: var(--muted); }
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top: 10px;
+    }
+    .chip{
+      font-size:12px;
+      color: var(--text);
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(15,23,42,.55);
+      padding: 4px 8px;
+      border-radius:999px;
+    }
+
+    /* Sidebar stats */
+    .kpi{
+      display:grid;
+      gap:10px;
+    }
+    .kpiBox{
+      border:1px solid rgba(148,163,184,.16);
+      background: rgba(15,23,42,.55);
+      border-radius: 14px;
+      padding: 12px 12px;
+    }
+    .kpiLabel{ color: var(--muted); font-size: 12px; }
+    .kpiValue{ font-size: 20px; font-weight: 800; margin-top: 4px; }
+    .kpiNote{ color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+
+    /* Section headings */
+    .sectionTitle{
+      display:flex;
+      align-items:baseline;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom: 10px;
+    }
+
+    /* Buttons */
+    .btnRow{ display:flex; flex-wrap:wrap; gap:8px; }
+    button{
+      border:1px solid rgba(148,163,184,.18);
+      background: rgba(15,23,42,.65);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      cursor:pointer;
+      transition: transform .06s ease, background .15s ease;
+    }
+    button:hover{ background: rgba(124,58,237,.18); }
+    button:active{ transform: translateY(1px); }
+
+    /* Canvas container */
+    .chartWrap{
+      height: 320px;
+      padding: 10px 4px 2px;
+    }
+    @media (max-width: 520px){
+      .chartWrap{ height: 280px; }
+    }
+
+    footer{
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 18px 24px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    a{ color:#c4b5fd; }
+    .noteBox{
+      border:1px solid rgba(148,163,184,.16);
+      background: rgba(17,24,39,.55);
+      border-radius: 14px;
+      padding: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>6-Month Mood + Life Map</h1>
+      <span class="pill" id="dateRangePill">Aug → Jan</span>
+    </div>
+    <p class="subtitle">
+      A reflective dashboard: your mood trend (0–10), the main monthly events, and the hobbies/interests that helped you cope or recover.
+      You can edit any text/scores directly in the code later.
+    </p>
+  </header>
+
+  <main class="wrap">
+    <section class="grid">
+      <!-- Mood Graph -->
+      <div class="card">
+        <div class="cardHeader">
+          <h2>Mood Graph</h2>
+          <div class="btnRow">
+            <button id="btnOpenAllEvents" type="button">Open all events</button>
+            <button id="btnCloseAllEvents" type="button">Close all</button>
+          </div>
+        </div>
+        <div class="cardBody">
+          <div class="small">Scale: 0 (worst) → 10 (best). Hover points for notes.</div>
+          <div class="chartWrap">
+            <canvas id="moodChart" aria-label="Mood chart" role="img"></canvas>
+          </div>
+
+          <div class="legend" aria-label="Impact tag legend">
+            <span class="tag"><span class="dot good"></span>🟢 Helped regulate</span>
+            <span class="tag"><span class="dot mixed"></span>🟡 Mixed / complicated</span>
+            <span class="tag"><span class="dot drain"></span>🔴 Sometimes draining</span>
+            <span class="tag"><span class="dot neutral"></span>🔵 Neutral / background</span>
+          </div>
+
+          <div class="noteBox" style="margin-top:12px">
+            <strong style="color:var(--text)">Note:</strong>
+            This is a personal reflection tool, not a diagnosis. If any memories here feel too intense, it’s okay to keep details minimal.
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <aside class="card">
+        <div class="cardHeader">
+          <h2>Quick Stats</h2>
+          <span class="pill">Auto-calculated</span>
+        </div>
+        <div class="cardBody">
+          <div class="kpi">
+            <div class="kpiBox">
+              <div class="kpiLabel">Average mood (Aug–Jan)</div>
+              <div class="kpiValue" id="avgMood">–</div>
+              <div class="kpiNote" id="avgMoodNote">–</div>
+            </div>
+            <div class="kpiBox">
+              <div class="kpiLabel">Lowest month</div>
+              <div class="kpiValue" id="lowMonth">–</div>
+              <div class="kpiNote" id="lowMonthNote">–</div>
+            </div>
+            <div class="kpiBox">
+              <div class="kpiLabel">Highest month</div>
+              <div class="kpiValue" id="highMonth">–</div>
+              <div class="kpiNote" id="highMonthNote">–</div>
+            </div>
+            <div class="kpiBox">
+              <div class="kpiLabel">Biggest change</div>
+              <div class="kpiValue" id="bigChange">–</div>
+              <div class="kpiNote" id="bigChangeNote">–</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Events -->
+    <section class="card" id="eventsSection">
+      <div class="cardHeader">
+        <div class="sectionTitle">
+          <h2>Events (Monthly)</h2>
+          <span class="pill">Dropdown cards</span>
+        </div>
+      </div>
+      <div class="cardBody" id="eventsList">
+        <!-- Filled by JS -->
+      </div>
+    </section>
+
+    <!-- Hobbies & Interests -->
+    <section class="card">
+      <div class="cardHeader">
+        <div class="sectionTitle">
+          <h2>Hobbies & Interests</h2>
+          <span class="pill">Grouped by type → impact inside</span>
+        </div>
+      </div>
+      <div class="cardBody" id="hobbiesWrap">
+        <!-- Filled by JS -->
+      </div>
+    </section>
+  </main>
+
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <script>
+    // =========
+    // DATA (edit me)
+    // =========
+    const DATA = {
+      months: ["August","September","October","November","December","January"],
+      moodScores: [3, 2, 2.5, 2, 1, 5],
+      moodNotes: [
+        "Stress begins; uncomfortable poly situation starts; uncertainty + hoping it wouldn’t derail the future.",
+        "Tensions continue; more talk of other partners; safety and stability keep slipping.",
+        "Pressure to make up with someone who hurt you; things look 'better' to him, while you’re grieving lost plans.",
+        "Trip planning as a 'test' for poly; anxiety + dread; feeling replaced and bracing for shared space.",
+        "Jealousy punished; threatened with being sent home; coercive dynamic; sent home after intimacy; breakup chaos; physical danger after being sent home.",
+        "Sad and broken, but beginning to recover: friends + music + reading; relief + freedom shows up again."
+      ],
+      events: [
+        {
+          month: "August",
+          headline: "Early stress + discomfort around poly",
+          details: [
+            "Relationship begins to feel unstable.",
+            "Forced into an uncomfortable polyamory setup.",
+            "Partner reassures future goals (living together alone), but the situation still affects you."
+          ]
+        },
+        {
+          month: "September",
+          headline: "Tensions intensify",
+          details: [
+            "More references to other partners.",
+            "More emotional pressure and reminders, increasing distress."
+          ]
+        },
+        {
+          month: "October",
+          headline: "Coerced reconciliation + grief",
+          details: [
+            "Pressured to make up with someone who previously hurt you.",
+            "You’re blamed for holding a grudge (even though you were harmed).",
+            "You go along with it, but internally you’re sad because your future plans feel wiped."
+          ]
+        },
+        {
+          month: "November",
+          headline: "Trip planning as a 'test'",
+          details: [
+            "Upcoming trip planned with partner + the other person.",
+            "You’re expected to join as a 'test period' to see if you can do poly.",
+            "You pack and prepare while feeling nervous, upset, and deprived of alone time with your partner."
+          ]
+        },
+        {
+          month: "December",
+          headline: "Trip conflict + abandonment + danger",
+          details: [
+            "Jealousy is met with threats (sent home if you show sadness).",
+            "You seek reassurance; get conflicting responses.",
+            "Partner initiates sexual activity; you request safety/reassurance; you’re sent home immediately after.",
+            "Breakup/reconciliation whiplash; conflict with the other partner; partner ends relationship later.",
+            "You were physically attacked ('jumped') after being sent home."
+          ]
+        },
+        {
+          month: "January",
+          headline: "Recovery begins",
+          details: [
+            "Still hurting, but you start rebuilding.",
+            "More time with friends; using music to cope.",
+            "Reading again; feeling freer and more like yourself."
+          ]
+        }
+      ],
+      // Hobbies: grouped by type; each item has impact + description + months chips
+      hobbiesByType: [
+        {
+          type: "Creative / Expression",
+          items: [
+            {
+              name: "Writing / roleplay (Warrior Cats–style)",
+              impact: "good",
+              tagText: "🟢 Helped regulate",
+              months: ["October","November","December","January"],
+              what: [
+                "Gave you control and a world where you set the rules.",
+                "Helped discharge emotion through characters and scenes.",
+                "A safe focus when real life felt unstable."
+              ]
+            },
+            {
+              name: "Reading (Warriors books)",
+              impact: "good",
+              tagText: "🟢 Helped regulate",
+              months: ["January"],
+              what: [
+                "A gentle re-entry into pleasure and routine.",
+                "Provided comfort, familiarity, and a ‘next page’ feeling."
+              ]
+            },
+            {
+              name: "Music (listening)",
+              impact: "good",
+              tagText: "🟢 Helped regulate",
+              months: ["December","January"],
+              what: [
+                "Emotional processing without having to explain everything.",
+                "Helped soothe spirals and create small ‘safe moments’."
+              ]
+            }
+          ]
+        },
+        {
+          type: "Comfort / Regulation",
+          items: [
+            {
+              name: "Baths / bath products",
+              impact: "mixed",
+              tagText: "🟡 Mixed / complicated",
+              months: ["December","January"],
+              what: [
+                "Grounding sensory comfort (warmth + routine).",
+                "Can be soothing, but sometimes used to avoid feelings (still valid if it helps you get through)."
+              ]
+            },
+            {
+              name: "Incense / scent grounding (sandalwood)",
+              impact: "good",
+              tagText: "🟢 Helped regulate",
+              months: ["January"],
+              what: [
+                "A simple ritual that signals ‘I’m safe right now’.",
+                "Helps shift the atmosphere and calm your body."
+              ]
+            },
+            {
+              name: "Quiet solo time / decompression",
+              impact: "neutral",
+              tagText: "🔵 Neutral / background",
+              months: ["August","September","October","November","December","January"],
+              what: [
+                "Necessary recovery time when overwhelmed.",
+                "Helpful when intentional; lonely when forced."
+              ]
+            }
+          ]
+        },
+        {
+          type: "Interests / Escapism",
+          items: [
+            {
+              name: "Warrior Cats universe (lore, worldbuilding)",
+              impact: "good",
+              tagText: "🟢 Helped regulate",
+              months: ["November","December","January"],
+              what: [
+                "A stable narrative world during unstable real-life dynamics.",
+                "Curiosity and immersion gave your brain somewhere else to breathe."
+              ]
+            },
+            {
+              name: "Pokémon cards (collecting, grading, value research)",
+              impact: "good",
+              tagText: "🟢 Helped regulate",
+              months: ["November","December","January"],
+              what: [
+                "A ‘control’ hobby: research, structure, and measurable goals.",
+                "Small wins (finding info, planning submissions) helped rebuild confidence."
+              ]
+            },
+            {
+              name: "Games (casual / completion-focused)",
+              impact: "neutral",
+              tagText: "🔵 Neutral / background",
+              months: ["January"],
+              what: [
+                "Light distraction with clear objectives.",
+                "Good for short breaks when you need your brain to power down."
+              ]
+            }
+          ]
+        },
+        {
+          type: "Social / Support",
+          items: [
+            {
+              name: "Friends / social time",
+              impact: "good",
+              tagText: "🟢 Helped regulate",
+              months: ["January"],
+              what: [
+                "Reminded you who you are outside the relationship.",
+                "Replaced chaos with warmth, validation, and ordinary moments."
+              ]
+            },
+            {
+              name: "Online communities (RP servers, fandom spaces)",
+              impact: "mixed",
+              tagText: "🟡 Mixed / complicated",
+              months: ["October","November","December","January"],
+              what: [
+                "Connection + creativity + belonging.",
+                "Sometimes stressful (conflict, spoilers, pressure), but still meaningful."
+              ]
+            }
+          ]
+        },
+        {
+          type: "Learning / Self-understanding",
+          items: [
+            {
+              name: "Mental health topics (anxiety, attachment, etc.)",
+              impact: "mixed",
+              tagText: "🟡 Mixed / complicated",
+              months: ["January"],
+              what: [
+                "Helped you name patterns and understand reactions.",
+                "Sometimes leads to overthinking or reassurance-seeking—still useful when balanced."
+              ]
+            },
+            {
+              name: "Health curiosity / reassurance questions",
+              impact: "drain",
+              tagText: "🔴 Sometimes draining",
+              months: ["January"],
+              what: [
+                "Can reduce anxiety in the moment.",
+                "But can also feed worry loops if it becomes frequent."
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // =========
+    // Helpers
+    // =========
+    const impactColor = (impact) => {
+      if (impact === "good") return getComputedStyle(document.documentElement).getPropertyValue("--good").trim();
+      if (impact === "mixed") return getComputedStyle(document.documentElement).getPropertyValue("--mixed").trim();
+      if (impact === "drain") return getComputedStyle(document.documentElement).getPropertyValue("--drain").trim();
+      return getComputedStyle(document.documentElement).getPropertyValue("--neutral").trim();
+    };
+
+    const monthIndex = (m) => DATA.months.indexOf(m);
+
+    function format1(n){
+      return Math.round(n*10)/10;
+    }
+
+    // =========
+    // Render: Events
+    // =========
+    function renderEvents(){
+      const el = document.getElementById("eventsList");
+      el.innerHTML = "";
+      DATA.events.forEach((ev) => {
+        const d = document.createElement("details");
+        d.className = "eventCard";
+
+        const s = document.createElement("summary");
+        const left = document.createElement("div");
+        left.className = "sumLeft";
+
+        const top = document.createElement("div");
+        top.className = "sumTop";
+
+        const month = document.createElement("span");
+        month.textContent = ev.month;
+
+        const score = DATA.moodScores[monthIndex(ev.month)];
+        const scorePill = document.createElement("span");
+        scorePill.className = "pill";
+        scorePill.textContent = `Mood: ${score}/10`;
+
+        top.appendChild(month);
+        top.appendChild(scorePill);
+
+        const head = document.createElement("div");
+        head.className = "small";
+        head.style.marginTop = "2px";
+        head.textContent = ev.headline;
+
+        left.appendChild(top);
+        left.appendChild(head);
+
+        const chev = document.createElement("div");
+        chev.className = "chev";
+        chev.textContent = "›";
+
+        s.appendChild(left);
+        s.appendChild(chev);
+
+        const content = document.createElement("div");
+        content.className = "content";
+
+        const ul = document.createElement("ul");
+        ul.style.margin = "10px 0 0 18px";
+        ul.style.color = "var(--muted)";
+        ev.details.forEach(line => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          ul.appendChild(li);
+        });
+
+        const note = document.createElement("p");
+        note.textContent = "Optional edit: add/remove lines here to match what you want recorded.";
+
+        content.appendChild(ul);
+        content.appendChild(note);
+
+        d.appendChild(s);
+        d.appendChild(content);
+        el.appendChild(d);
+      });
+    }
+
+    // =========
+    // Render: Hobbies
+    // =========
+    function renderHobbies(){
+      const wrap = document.getElementById("hobbiesWrap");
+      wrap.innerHTML = "";
+
+      DATA.hobbiesByType.forEach(group => {
+        const groupTitle = document.createElement("div");
+        groupTitle.style.margin = "6px 0 10px";
+        groupTitle.style.display = "flex";
+        groupTitle.style.alignItems = "center";
+        groupTitle.style.justifyContent = "space-between";
+        groupTitle.style.gap = "10px";
+
+        const h = document.createElement("div");
+        h.style.fontWeight = "900";
+        h.style.letterSpacing = ".2px";
+        h.textContent = group.type;
+
+        const count = document.createElement("span");
+        count.className = "pill";
+        count.textContent = `${group.items.length} item${group.items.length === 1 ? "" : "s"}`;
+
+        groupTitle.appendChild(h);
+        groupTitle.appendChild(count);
+
+        wrap.appendChild(groupTitle);
+
+        group.items.forEach(item => {
+          const d = document.createElement("details");
+
+          const s = document.createElement("summary");
+
+          const left = document.createElement("div");
+          left.className = "sumLeft";
+
+          const top = document.createElement("div");
+          top.className = "sumTop";
+
+          const name = document.createElement("span");
+          name.textContent = item.name;
+
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.innerHTML = `<span class="dot ${item.impact}"></span>${item.tagText}`;
+
+          top.appendChild(name);
+          top.appendChild(tag);
+
+          const sub = document.createElement("div");
+          sub.className = "small";
+          sub.textContent = "Open for: what it did for you + months it mattered";
+
+          left.appendChild(top);
+          left.appendChild(sub);
+
+          const chev = document.createElement("div");
+          chev.className = "chev";
+          chev.textContent = "›";
+
+          s.appendChild(left);
+          s.appendChild(chev);
+
+          const content = document.createElement("div");
+          content.className = "content";
+
+          const ul = document.createElement("ul");
+          ul.style.margin = "10px 0 0 18px";
+          ul.style.color = "var(--muted)";
+          item.what.forEach(line => {
+            const li = document.createElement("li");
+            li.textContent = line;
+            ul.appendChild(li);
+          });
+
+          const chips = document.createElement("div");
+          chips.className = "chips";
+          item.months.forEach(m => {
+            const c = document.createElement("span");
+            c.className = "chip";
+            c.textContent = m;
+            chips.appendChild(c);
+          });
+
+          content.appendChild(ul);
+          content.appendChild(chips);
+
+          d.appendChild(s);
+          d.appendChild(content);
+
+          wrap.appendChild(d);
+        });
+
+        const spacer = document.createElement("div");
+        spacer.style.height = "10px";
+        wrap.appendChild(spacer);
+      });
+    }
+
+    // =========
+    // Chart + Stats
+    // =========
+    function computeStats(){
+      const scores = DATA.moodScores.slice();
+      const avg = scores.reduce((a,b)=>a+b,0) / scores.length;
+
+      let low = {score: Infinity, month:""};
+      let high = {score: -Infinity, month:""};
+      scores.forEach((s,i)=>{
+        const m = DATA.months[i];
+        if (s < low.score) low = {score:s, month:m};
+        if (s > high.score) high = {score:s, month:m};
+      });
+
+      let bigDelta = {delta: 0, from:"", to:""};
+      for (let i=1;i<scores.length;i++){
+        const d = scores[i]-scores[i-1];
+        if (Math.abs(d) > Math.abs(bigDelta.delta)){
+          bigDelta = {delta:d, from: DATA.months[i-1], to: DATA.months[i]};
+        }
+      }
+
+      document.getElementById("avgMood").textContent = `${format1(avg)}/10`;
+      document.getElementById("avgMoodNote").textContent = avg >= 5 ? "Overall recovery trend shows up by January." : "A tough stretch overall—January shows the clearest rebound.";
+
+      document.getElementById("lowMonth").textContent = `${low.month} (${low.score}/10)`;
+      document.getElementById("lowMonthNote").textContent = "Lowest point in the timeline.";
+
+      document.getElementById("highMonth").textContent = `${high.month} (${high.score}/10)`;
+      document.getElementById("highMonthNote").textContent = "Highest point in the timeline.";
+
+      const sign = bigDelta.delta >= 0 ? "+" : "";
+      document.getElementById("bigChange").textContent = `${sign}${format1(bigDelta.delta)}`;
+      document.getElementById("bigChangeNote").textContent =
+        `${bigDelta.from} → ${bigDelta.to} (largest month-to-month shift)`;
+    }
+
+    function buildChart(){
+      const ctx = document.getElementById("moodChart");
+      const labels = DATA.months.map(m => m.slice(0,3));
+      const scores = DATA.moodScores;
+
+      // Gradient line
+      const chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Mood",
+            data: scores,
+            tension: 0.35,
+            borderWidth: 3,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            fill: true,
+            borderColor: getComputedStyle(document.documentElement).getPropertyValue("--accent").trim(),
+            backgroundColor: (context) => {
+              const {chart} = context;
+              const {ctx, chartArea} = chart;
+              if (!chartArea) return "rgba(124,58,237,.12)";
+              const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+              g.addColorStop(0, "rgba(124,58,237,.22)");
+              g.addColorStop(1, "rgba(124,58,237,0)");
+              return g;
+            }
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const i = items[0].dataIndex;
+                  return DATA.months[i];
+                },
+                label: (item) => `Mood: ${item.parsed.y}/10`,
+                afterLabel: (item) => {
+                  const i = item.dataIndex;
+                  return DATA.moodNotes[i];
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 10,
+              grid: { color: "rgba(148,163,184,.12)" },
+              ticks: { color: "rgba(229,231,235,.78)" }
+            },
+            x: {
+              grid: { color: "rgba(148,163,184,.08)" },
+              ticks: { color: "rgba(229,231,235,.78)" }
+            }
+          }
+        }
+      });
+
+      return chart;
+    }
+
+    // =========
+    // Controls: open/close all (events)
+    // =========
+    function setAllDetails(open){
+      document.querySelectorAll("#eventsList details").forEach(d => d.open = open);
+    }
+
+    // =========
+    // Init
+    // =========
+    renderEvents();
+    renderHobbies();
+    computeStats();
+    buildChart();
+
+    document.getElementById("btnOpenAllEvents").addEventListener("click", () => setAllDetails(true));
+    document.getElementById("btnCloseAllEvents").addEventListener("click", () => setAllDetails(false));
+  </script>
+</body>
+</html>
